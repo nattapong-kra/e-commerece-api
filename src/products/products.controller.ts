@@ -22,6 +22,14 @@ export class ProductsController {
     return this.productsService.findPage({}, toPagination(query));
   }
 
+  @Get('category/:slug')
+  findByCategory(
+    @Param('slug') slug: string,
+    @Query() query: PaginationQueryDto,
+  ): Promise<ProductListResponse> {
+    return this.productsService.findByCategory(slug, toPagination(query));
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number): Promise<Product> {
     return this.productsService.findOne(id);

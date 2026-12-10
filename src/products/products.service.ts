@@ -53,6 +53,13 @@ export class ProductsService {
     return toPublicCategories(appUrl, categories);
   }
 
+  findByCategory(
+    slug: string,
+    page: Pagination,
+  ): Promise<ProductListResponse> {
+    return this.findPage({ category: slug }, page);
+  }
+
   async findPage(
     where: Prisma.ProductWhereInput,
     page: Pagination,
