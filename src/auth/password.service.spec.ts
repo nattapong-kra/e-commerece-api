@@ -8,4 +8,16 @@ describe('PasswordService', () => {
     expect(hash).toHaveLength(60);
     expect(hash).not.toBe('secret123');
   });
+
+  it('compares a plain password with its hash', async () => {
+    const service = new PasswordService();
+    const passwordHash = await service.hash('secret123');
+
+    await expect(service.compare('secret123', passwordHash)).resolves.toBe(
+      true,
+    );
+    await expect(service.compare('wrong-pass', passwordHash)).resolves.toBe(
+      false,
+    );
+  });
 });
