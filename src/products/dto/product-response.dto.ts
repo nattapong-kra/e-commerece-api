@@ -1,3 +1,5 @@
+import { ApiPropertyOptional, ApiSchema } from '@nestjs/swagger';
+
 export class ProductDimensions {
   width: number;
   height: number;
@@ -19,12 +21,14 @@ export class ProductMeta {
   qrCode: string;
 }
 
+@ApiSchema({ name: 'ProductResponseDto' })
 export class Product {
   id: number;
   title: string;
   description: string;
   category: string;
   price: number;
+  @ApiPropertyOptional()
   discountPercentage?: number;
   rating: number;
   stock: number;
