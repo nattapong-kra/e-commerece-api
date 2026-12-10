@@ -42,8 +42,41 @@ model Product {
   thumbnail            String
   categoryRef          Category @relation(fields: [category], references: [slug], onDelete: Restrict)
   reviews              Review[]
+  orderItems           OrderItem[]
 
   @@index([category])
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  total           Float
+  discountedTotal Float
+  totalProducts   Int
+  totalQuantity   Int
+  address         String
+  email           String
+  phone           String
+  createdAt       DateTime    @default(now())
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id                 Int     @id @default(autoincrement())
+  quantity           Int
+  total              Float
+  discountedPrice    Float
+  title              String
+  thumbnail          String
+  price              Float
+  discountPercentage Float?
+  orderId            Int
+  order              Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId          Int
+  product            Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
 }
 
 model Review {
