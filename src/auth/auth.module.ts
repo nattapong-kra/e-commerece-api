@@ -7,6 +7,7 @@ import { AuthService } from './auth.service.js';
 import { readExpiresIn, refreshTokenConfig } from './jwt-config.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { PasswordService } from './password.service.js';
+import { RolesGuard } from './roles.guard.js';
 
 export function jwtModuleOptions(config: ConfigService): JwtModuleOptions {
   return {
@@ -33,6 +34,10 @@ export function jwtModuleOptions(config: ConfigService): JwtModuleOptions {
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
     },
   ],
   exports: [PasswordService],

@@ -10,6 +10,50 @@ function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+interface StoredOrderItem {
+  productId: number;
+  title: string;
+  price: number;
+  quantity: number;
+  total: number;
+  discountPercentage: number | null;
+  discountedPrice: number;
+  thumbnail: string;
+}
+
+interface StoredOrder {
+  id: number;
+  userId: number;
+  total: number;
+  discountedTotal: number;
+  totalProducts: number;
+  totalQuantity: number;
+  items: StoredOrderItem[];
+}
+
+function toOrderResponse(order: StoredOrder): OrderResponse {
+  return {
+    id: order.id,
+    userId: order.userId,
+    products: order.items.map((item) =>
+      toReceiptProduct({
+        id: item.productId,
+        title: item.title,
+        price: item.price,
+        quantity: item.quantity,
+        total: item.total,
+        discountPercentage: item.discountPercentage,
+        discountedPrice: item.discountedPrice,
+        thumbnail: item.thumbnail,
+      }),
+    ),
+    total: order.total,
+    discountedTotal: order.discountedTotal,
+    totalProducts: order.totalProducts,
+    totalQuantity: order.totalQuantity,
+  };
+}
+
 interface PricedLine {
   id: number;
   title: string;
@@ -153,25 +197,35 @@ export class OrdersService {
       },
     });
 
-    return orders.map((order) => ({
-      id: order.id,
-      userId: order.userId,
-      products: order.items.map((item) =>
-        toReceiptProduct({
-          id: item.productId,
-          title: item.title,
-          price: item.price,
-          quantity: item.quantity,
-          total: item.total,
-          discountPercentage: item.discountPercentage,
-          discountedPrice: item.discountedPrice,
-          thumbnail: item.thumbnail,
-        }),
-      ),
-      total: order.total,
-      discountedTotal: order.discountedTotal,
-      totalProducts: order.totalProducts,
-      totalQuantity: order.totalQuantity,
-    }));
+    return orders.map((order) => toOrderResponse(order));
+  }
+
+  async findAll(): Promise<OrderResponse[]> {
+    const orders = await this.prisma.order.findMany({
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true,
+        userId: true,
+        total: true,
+        discountedTotal: true,
+        totalProducts: true,
+        totalQuantity: true,
+        items: {
+          orderBy: { id: 'asc' },
+          select: {
+            productId: true,
+            title: true,
+            price: true,
+            quantity: true,
+            total: true,
+            discountPercentage: true,
+            discountedPrice: true,
+            thumbnail: true,
+          },
+        },
+      },
+    });
+
+    return orders.map((order) => toOrderResponse(order));
   }
 }

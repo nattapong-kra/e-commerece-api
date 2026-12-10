@@ -127,3 +127,91 @@ describe('OrdersService.findMine', () => {
     await expect(service.findMine(7)).resolves.toEqual([]);
   });
 });
+
+describe('OrdersService.findAll', () => {
+  beforeEach(() => {
+    findMany.mockReset();
+  });
+
+  it('loads every order, newest first, without a user filter', async () => {
+    findMany.mockResolvedValue([
+      {
+        id: 9,
+        userId: 3,
+        total: 10,
+        discountedTotal: 9,
+        totalProducts: 1,
+        totalQuantity: 1,
+        items: [
+          {
+            productId: 1,
+            title: 'Velvet Matte Lipstick',
+            price: 10,
+            quantity: 1,
+            total: 10,
+            discountPercentage: 10,
+            discountedPrice: 9,
+            thumbnail: 'lipstick.png',
+          },
+        ],
+      },
+    ]);
+    const service = await createService();
+
+    const orders = await service.findAll();
+
+    expect(findMany).toHaveBeenCalledWith({
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true,
+        userId: true,
+        total: true,
+        discountedTotal: true,
+        totalProducts: true,
+        totalQuantity: true,
+        items: {
+          orderBy: { id: 'asc' },
+          select: {
+            productId: true,
+            title: true,
+            price: true,
+            quantity: true,
+            total: true,
+            discountPercentage: true,
+            discountedPrice: true,
+            thumbnail: true,
+          },
+        },
+      },
+    });
+    expect(orders).toEqual([
+      {
+        id: 9,
+        userId: 3,
+        products: [
+          {
+            id: 1,
+            title: 'Velvet Matte Lipstick',
+            price: 10,
+            quantity: 1,
+            total: 10,
+            discountPercentage: 10,
+            discountedPrice: 9,
+            thumbnail: 'lipstick.png',
+          },
+        ],
+        total: 10,
+        discountedTotal: 9,
+        totalProducts: 1,
+        totalQuantity: 1,
+      },
+    ]);
+  });
+
+  it('returns an empty list when there are no orders', async () => {
+    findMany.mockResolvedValue([]);
+    const service = await createService();
+
+    await expect(service.findAll()).resolves.toEqual([]);
+  });
+});

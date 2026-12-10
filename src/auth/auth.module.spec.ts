@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuthModule, jwtModuleOptions } from './auth.module.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { refreshTokenConfig } from './jwt-config.js';
+import { RolesGuard } from './roles.guard.js';
 
 interface GuardProvider {
   provide: unknown;
@@ -30,13 +31,14 @@ describe('AuthModule', () => {
     if (!Array.isArray(providers)) {
       throw new Error('AuthModule providers metadata missing');
     }
-    const guard = providers.find(
-      (provider: unknown) =>
+    const guards = providers.filter(
+      (provider: unknown): provider is GuardProvider =>
         isGuardProvider(provider) && provider.provide === APP_GUARD,
     );
-    expect(isGuardProvider(guard) && guard.useClass === JwtAuthGuard).toBe(
-      true,
-    );
+    expect(guards.map((guard) => guard.useClass)).toEqual([
+      JwtAuthGuard,
+      RolesGuard,
+    ]);
   });
 });
 

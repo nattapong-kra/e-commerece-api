@@ -64,3 +64,10 @@ GET /orders/me (200) คืน array ของ order receipt ตาม docs/api-
 เรียงจาก `createdAt` ใหม่ไปเก่า `userId` ของแต่ละใบคือ `sub` ของ access token
 ไม่มี query, body หรือ path ให้ส่ง userId ของคนอื่น
 ผู้ใช้ที่ยังไม่เคยสั่งซื้อได้ `[]`
+
+## คำสั่งซื้อทั้งหมด (admin)
+
+GET /admin/orders (200) คืน array ของ order receipt ตาม docs/api-spec.md
+เป็นคำสั่งซื้อทุกใบในระบบ ไม่กรองด้วย `userId` ของ token
+เรียงจาก `createdAt` ใหม่ไปเก่า
+token ถูกต้องแต่ role ไม่ใช่ ADMIN ได้ 403 ตาม Errors ด้านบน
