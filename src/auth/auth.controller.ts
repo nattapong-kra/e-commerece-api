@@ -5,7 +5,6 @@ import {
   HttpCode,
   HttpStatus,
   Post,
-  Req,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -15,8 +14,9 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { AuthenticatedRequest } from './authenticated-request.js';
+import type { AuthUser } from './authenticated-request.js';
 import { AuthService } from './auth.service.js';
+import { CurrentUser } from './current-user.decorator.js';
 import { LoginDto } from './dto/login.dto.js';
 import { LoginResponse } from './dto/login-response.dto.js';
 import { MeResponse } from './dto/me-response.dto.js';
@@ -51,7 +51,7 @@ export class AuthController {
   @Get('me')
   @ApiOkResponse({ type: MeResponse })
   @ApiUnauthorizedResponse()
-  me(@Req() request: AuthenticatedRequest): MeResponse {
-    return request.user;
+  me(@CurrentUser() user: AuthUser): MeResponse {
+    return user;
   }
 }

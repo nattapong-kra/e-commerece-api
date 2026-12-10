@@ -57,3 +57,10 @@ interface TokenPair {
   ทั้งสองกรณีต้องได้ข้อความเดียวกัน ห้ามบอกว่าอีเมลนั้นมีอยู่จริงหรือไม่
 - สมัครด้วยอีเมลที่มีอยู่แล้ว → 409 message "Email already registered"
 - body ผิดรูป → 400 message เป็น array ตามรูปแบบเดิมของ ValidationPipe
+
+## คำสั่งซื้อของฉัน
+
+GET /orders/me (200) คืน array ของ order receipt ตาม docs/api-spec.md
+เรียงจาก `createdAt` ใหม่ไปเก่า `userId` ของแต่ละใบคือ `sub` ของ access token
+ไม่มี query, body หรือ path ให้ส่ง userId ของคนอื่น
+ผู้ใช้ที่ยังไม่เคยสั่งซื้อได้ `[]`
