@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiOkResponse,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -15,6 +16,7 @@ export class MyOrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Get('me')
+  @ApiBearerAuth()
   @ApiOkResponse({ type: [OrderResponse] })
   @ApiUnauthorizedResponse()
   findMine(@CurrentUser() user: AuthUser): Promise<OrderResponse[]> {

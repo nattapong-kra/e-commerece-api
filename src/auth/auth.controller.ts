@@ -10,6 +10,7 @@ import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiBearerAuth,
   ApiOkResponse,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -49,6 +50,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @ApiBearerAuth()
   @ApiOkResponse({ type: MeResponse })
   @ApiUnauthorizedResponse()
   me(@CurrentUser() user: AuthUser): MeResponse {
