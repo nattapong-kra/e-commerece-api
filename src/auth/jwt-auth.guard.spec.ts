@@ -18,6 +18,8 @@ import { Public } from './public.decorator.js';
 
 const signup = vi.fn();
 const login = vi.fn();
+const refresh = vi.fn();
+const logout = vi.fn();
 const findCategories = vi.fn();
 
 @Controller('locked')
@@ -72,7 +74,7 @@ async function createApp(): Promise<{
     ],
     providers: [
       { provide: APP_GUARD, useClass: JwtAuthGuard },
-      { provide: AuthService, useValue: { signup, login } },
+      { provide: AuthService, useValue: { signup, login, refresh, logout } },
       { provide: ProductsService, useValue: { findCategories } },
       { provide: AppService, useValue: { getHello: () => 'Hello World!' } },
     ],
@@ -98,6 +100,8 @@ describe('JwtAuthGuard', () => {
   beforeEach(async () => {
     signup.mockReset();
     login.mockReset();
+    refresh.mockReset();
+    logout.mockReset();
     findCategories.mockReset();
     signup.mockResolvedValue({
       id: 1,
@@ -136,6 +140,53 @@ describe('JwtAuthGuard', () => {
       .expect(200);
     expect(signup).toHaveBeenCalledOnce();
     expect(login).toHaveBeenCalledOnce();
+  });
+
+  it('refreshes without an access token, including an expired one', async () => {
+    refresh.mockResolvedValue({
+      accessToken: 'next-access',
+      refreshToken: 'next-refresh',
+    });
+    const expired = await jwt.signAsync(
+      { sub: 7, email: 'student@example.com', role: 'USER' },
+      { expiresIn: -10 },
+    );
+
+    const withoutToken = await request(app.getHttpServer())
+      .post('/auth/refresh')
+      .send({ refreshToken: 'current-refresh' });
+    const withExpiredAccess = await request(app.getHttpServer())
+      .post('/auth/refresh')
+      .set('Authorization', `Bearer ${expired}`)
+      .send({ refreshToken: 'current-refresh' });
+
+    expect(withoutToken.status).toBe(200);
+    expect(withoutToken.body).toEqual({
+      accessToken: 'next-access',
+      refreshToken: 'next-refresh',
+    });
+    expect(withExpiredAccess.status).toBe(200);
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenCalledWith({ refreshToken: 'current-refresh' });
+  });
+
+  it('requires an access token for logout and returns 204', async () => {
+    const missing = await request(app.getHttpServer()).post('/auth/logout');
+    expectUnauthorized(missing);
+
+    const token = await jwt.signAsync({
+      sub: 7,
+      email: 'student@example.com',
+      role: 'USER',
+    });
+    const response = await request(app.getHttpServer())
+      .post('/auth/logout')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(204);
+    expect(response.text).toBe('');
+    expect(logout).toHaveBeenCalledOnce();
+    expect(logout).toHaveBeenCalledWith(7);
   });
 
   it('returns the token claims from GET /auth/me without calling auth services', async () => {

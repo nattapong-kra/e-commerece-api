@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule, jwtModuleOptions } from './auth.module.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { refreshTokenConfig } from './jwt-config.js';
 
 interface GuardProvider {
   provide: unknown;
@@ -65,5 +66,38 @@ describe('jwtModuleOptions', () => {
         config({ JWT_SECRET: 'test-secret', JWT_EXPIRES_IN: '15m' }),
       ),
     ).toThrow(/JWT_EXPIRES_IN/);
+  });
+});
+
+describe('refreshTokenConfig', () => {
+  it('reads a separate secret and a numeric lifetime in seconds', () => {
+    expect(
+      refreshTokenConfig(
+        config({
+          JWT_REFRESH_SECRET: 'refresh-secret',
+          JWT_REFRESH_EXPIRES_IN: '604800',
+        }),
+      ),
+    ).toEqual({ secret: 'refresh-secret', expiresIn: 604800 });
+  });
+
+  it('fails when JWT_REFRESH_SECRET is missing', () => {
+    expect(() =>
+      refreshTokenConfig(config({ JWT_REFRESH_EXPIRES_IN: '604800' })),
+    ).toThrow(/JWT_REFRESH_SECRET/);
+  });
+
+  it('fails when JWT_REFRESH_EXPIRES_IN is missing or not a whole number of seconds', () => {
+    expect(() =>
+      refreshTokenConfig(config({ JWT_REFRESH_SECRET: 'refresh-secret' })),
+    ).toThrow(/JWT_REFRESH_EXPIRES_IN/);
+    expect(() =>
+      refreshTokenConfig(
+        config({
+          JWT_REFRESH_SECRET: 'refresh-secret',
+          JWT_REFRESH_EXPIRES_IN: '7d',
+        }),
+      ),
+    ).toThrow(/JWT_REFRESH_EXPIRES_IN/);
   });
 });
