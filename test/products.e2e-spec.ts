@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
@@ -13,6 +13,13 @@ describe('Products (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        transform: true,
+        transformOptions: { enableImplicitConversion: true },
+      }),
+    );
     await app.init();
   });
 
@@ -57,6 +64,38 @@ describe('Products (e2e)', () => {
   it('GET /products/abc returns 400', async () => {
     const response = await request(app.getHttpServer())
       .get('/products/abc')
+      .expect(400);
+
+    expect(response.body).toHaveProperty('message');
+  });
+
+  it('GET /products?limit=5&skip=0 returns a page of 5', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/products?limit=5&skip=0')
+      .expect(200);
+
+    expect(Object.keys(response.body)).toEqual([
+      'products',
+      'total',
+      'skip',
+      'limit',
+    ]);
+    expect(response.body.limit).toBe(5);
+    expect(response.body.skip).toBe(0);
+    expect(response.body.products).toHaveLength(5);
+  });
+
+  it('GET /products?limit=0 returns 400', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/products?limit=0')
+      .expect(400);
+
+    expect(response.body).toHaveProperty('message');
+  });
+
+  it('GET /products?limit=101 returns 400', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/products?limit=101')
       .expect(400);
 
     expect(response.body).toHaveProperty('message');
