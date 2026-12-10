@@ -4,6 +4,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Public } from '../auth/public.decorator.js';
 import { Category } from './dto/category-response.dto.js';
 import {
   PaginationQueryDto,
@@ -19,18 +20,21 @@ import type { PublicCategory } from './products.service.js';
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
+  @Public()
   @Get('categories')
   @ApiOkResponse({ type: [Category] })
   findCategories(): Promise<PublicCategory[]> {
     return this.productsService.findCategories();
   }
 
+  @Public()
   @Get()
   @ApiOkResponse({ type: ProductListResponse })
   findAll(@Query() query: PaginationQueryDto): Promise<ProductListResponse> {
     return this.productsService.findPage({}, toPagination(query));
   }
 
+  @Public()
   @Get('category/:slug')
   @ApiOkResponse({ type: ProductListResponse })
   findByCategory(
@@ -40,6 +44,7 @@ export class ProductsController {
     return this.productsService.findByCategory(slug, toPagination(query));
   }
 
+  @Public()
   @Get(':id')
   @ApiOkResponse({ type: Product })
   @ApiNotFoundResponse({ description: 'Product 9999 not found' })

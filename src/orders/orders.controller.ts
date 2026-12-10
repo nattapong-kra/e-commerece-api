@@ -4,6 +4,7 @@ import {
   ApiCreatedResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Public } from '../auth/public.decorator.js';
 import { AddCartDto } from './dto/add-cart.dto.js';
 import { OrderResponse } from './dto/order-response.dto.js';
 import { OrdersService } from './orders.service.js';
@@ -13,6 +14,7 @@ import { OrdersService } from './orders.service.js';
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
+  @Public()
   @Post('add')
   @ApiCreatedResponse({ type: OrderResponse })
   @ApiBadRequestResponse()
