@@ -100,4 +100,21 @@ describe('Products (e2e)', () => {
 
     expect(response.body).toHaveProperty('message');
   });
+
+  it('GET /products/category/groceries → total 27', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/products/category/groceries?limit=20&skip=0')
+      .expect(200);
+
+    expect(response.body.total).toBe(27);
+  });
+
+  it('GET /products/category/nope → 200, empty envelope', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/products/category/nope?limit=5&skip=0')
+      .expect(200);
+
+    expect(response.body.products).toEqual([]);
+    expect(response.body.total).toBe(0);
+  });
 });
