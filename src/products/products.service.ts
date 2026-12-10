@@ -4,7 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { Pagination } from './dto/pagination-query.dto.js';
+import type { ProductListResponse } from './dto/product-list-response.dto.js';
 import type { Product } from './dto/product-response.dto.js';
 import { toProduct } from './product.mapper.js';
 
@@ -48,6 +51,35 @@ export class ProductsService {
       select: { slug: true, name: true },
     });
     return toPublicCategories(appUrl, categories);
+  }
+
+  async findPage(
+    where: Prisma.ProductWhereInput,
+    page: Pagination,
+  ): Promise<ProductListResponse> {
+    const [rows, total] = await this.prisma.$transaction(
+      [
+        this.prisma.product.findMany({
+          where,
+          orderBy: { id: 'asc' },
+          skip: page.skip,
+          take: page.limit,
+          include: {
+            categoryRef: true,
+            reviews: { orderBy: { id: 'asc' } },
+          },
+        }),
+        this.prisma.product.count({ where }),
+      ],
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+
+    return {
+      products: rows.map((row) => toProduct(row)),
+      total,
+      skip: page.skip,
+      limit: page.limit,
+    };
   }
 
   async findOne(id: number): Promise<Product> {

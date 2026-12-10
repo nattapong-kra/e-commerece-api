@@ -1,4 +1,9 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  PaginationQueryDto,
+  toPagination,
+} from './dto/pagination-query.dto.js';
+import type { ProductListResponse } from './dto/product-list-response.dto.js';
 import type { Product } from './dto/product-response.dto.js';
 import { ProductsService } from './products.service.js';
 import type { PublicCategory } from './products.service.js';
@@ -10,6 +15,11 @@ export class ProductsController {
   @Get('categories')
   findCategories(): Promise<PublicCategory[]> {
     return this.productsService.findCategories();
+  }
+
+  @Get()
+  findAll(@Query() query: PaginationQueryDto): Promise<ProductListResponse> {
+    return this.productsService.findPage({}, toPagination(query));
   }
 
   @Get(':id')
