@@ -6,3 +6,55 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Category {
+  slug     String    @id
+  name     String
+  products Product[]
+}
+
+model Product {
+  id                   Int      @id
+  title                String
+  description          String
+  category             String
+  price                Float
+  discountPercentage   Float?
+  rating               Float
+  stock                Int
+  tags                 String[]
+  brand                String
+  sku                  String
+  weight               Float
+  width                Float
+  height               Float
+  depth                Float
+  warrantyInformation  String
+  shippingInformation  String
+  availabilityStatus   String
+  returnPolicy         String
+  minimumOrderQuantity Int
+  barcode              String
+  qrCode               String
+  createdAt            DateTime
+  updatedAt            DateTime
+  images               String[]
+  thumbnail            String
+  categoryRef          Category @relation(fields: [category], references: [slug], onDelete: Restrict)
+  reviews              Review[]
+
+  @@index([category])
+}
+
+model Review {
+  id            Int      @id @default(autoincrement())
+  rating        Float
+  comment       String
+  date          DateTime
+  reviewerName  String
+  reviewerEmail String
+  productId     Int
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
