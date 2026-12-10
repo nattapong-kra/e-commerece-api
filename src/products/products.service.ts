@@ -1,9 +1,12 @@
 import {
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { Product } from './dto/product-response.dto.js';
+import { toProduct } from './product.mapper.js';
 
 export interface PublicCategory {
   slug: string;
@@ -45,5 +48,19 @@ export class ProductsService {
       select: { slug: true, name: true },
     });
     return toPublicCategories(appUrl, categories);
+  }
+
+  async findOne(id: number): Promise<Product> {
+    const row = await this.prisma.product.findUnique({
+      where: { id },
+      include: {
+        categoryRef: true,
+        reviews: { orderBy: { id: 'asc' } },
+      },
+    });
+    if (row === null) {
+      throw new NotFoundException(`Product ${id} not found`);
+    }
+    return toProduct(row);
   }
 }
