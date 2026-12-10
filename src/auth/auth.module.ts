@@ -1,8 +1,10 @@
 import { InternalServerErrorException, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtModule, type JwtModuleOptions } from '@nestjs/jwt';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { PasswordService } from './password.service.js';
 
 export function jwtModuleOptions(config: ConfigService): JwtModuleOptions {
@@ -28,7 +30,14 @@ export function jwtModuleOptions(config: ConfigService): JwtModuleOptions {
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, PasswordService],
+  providers: [
+    AuthService,
+    PasswordService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+  ],
   exports: [PasswordService],
 })
 export class AuthModule {}

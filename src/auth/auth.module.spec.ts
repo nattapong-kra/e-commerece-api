@@ -1,11 +1,43 @@
 import { ConfigService } from '@nestjs/config';
-import { jwtModuleOptions } from './auth.module.js';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthModule, jwtModuleOptions } from './auth.module.js';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
+
+interface GuardProvider {
+  provide: unknown;
+  useClass: unknown;
+}
+
+function isGuardProvider(value: unknown): value is GuardProvider {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'provide' in value &&
+    'useClass' in value
+  );
+}
 
 function config(values: Record<string, string>): ConfigService {
   const service = new ConfigService(values);
   service.skipProcessEnv = true;
   return service;
 }
+
+describe('AuthModule', () => {
+  it('registers JwtAuthGuard through APP_GUARD', () => {
+    const providers: unknown = Reflect.getMetadata('providers', AuthModule);
+    if (!Array.isArray(providers)) {
+      throw new Error('AuthModule providers metadata missing');
+    }
+    const guard = providers.find(
+      (provider: unknown) =>
+        isGuardProvider(provider) && provider.provide === APP_GUARD,
+    );
+    expect(isGuardProvider(guard) && guard.useClass === JwtAuthGuard).toBe(
+      true,
+    );
+  });
+});
 
 describe('jwtModuleOptions', () => {
   it('reads the secret and a numeric lifetime in seconds', () => {
